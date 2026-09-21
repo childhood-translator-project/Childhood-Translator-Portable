@@ -1,0 +1,108 @@
+@use 'tailwindcss/base';
+@use 'tailwindcss/components';
+@use 'tailwindcss/utilities';
+
+@layer base {
+  :root {
+    /* 梦幻治愈风格 - 温暖浅色系、马卡龙色调 */
+    --background: 30 40% 97%;  /* 浅米色背景 */
+    --foreground: 240 15% 25%;  /* 柔和深色文字 */
+    
+    --card: 0 0% 100%;  /* 纯白卡片 */
+    --card-foreground: 240 15% 25%;
+    
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 15% 25%;
+    
+    --primary: 280 65% 75%;  /* 淡紫色主色 */
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 280 50% 85%;  /* 更浅的紫色光晕 */
+    
+    --secondary: 200 60% 80%;  /* 浅蓝色 */
+    --secondary-foreground: 240 15% 25%;
+    
+    --muted: 30 30% 92%;  /* 柔和米色 */
+    --muted-foreground: 240 10% 45%;
+    
+    --accent: 340 70% 85%;  /* 淡粉色强调色 */
+    --accent-foreground: 240 15% 25%;
+    
+    --success: 150 50% 75%;  /* 淡绿色 */
+    --success-foreground: 240 15% 25%;
+    
+    --destructive: 0 60% 70%;  /* 柔和红色 */
+    --destructive-foreground: 0 0% 100%;
+    
+    --border: 30 25% 88%;  /* 柔和边框 */
+    --input: 30 25% 88%;
+    --ring: 280 65% 75%;
+    
+    --radius: 1rem;  /* 更大的圆角 */
+    
+    /* 渐变效果 */
+    --gradient-primary: linear-gradient(135deg, hsl(280 65% 75%), hsl(280 50% 85%));
+    --gradient-secondary: linear-gradient(135deg, hsl(200 60% 80%), hsl(180 55% 85%));
+    --gradient-accent: linear-gradient(135deg, hsl(340 70% 85%), hsl(320 65% 88%));
+    --gradient-subtle: linear-gradient(180deg, hsl(30 40% 97%), hsl(280 30% 95%));
+    
+    /* 柔和阴影 */
+    --shadow-soft: 0 4px 20px -4px hsl(280 30% 80% / 0.3);
+    --shadow-elegant: 0 10px 30px -10px hsl(280 40% 70% / 0.25);
+  }
+}
+
+@layer utilities {
+  /* 渐变文字效果 */
+  .gradient-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  /* 渐变背景 */
+  .bg-gradient-primary {
+    background: var(--gradient-primary);
+  }
+  
+  .bg-gradient-secondary {
+    background: var(--gradient-secondary);
+  }
+  
+  .bg-gradient-accent {
+    background: var(--gradient-accent);
+  }
+  
+  .bg-gradient-subtle {
+    background: var(--gradient-subtle);
+  }
+  
+  /* 柔和阴影 */
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
+  
+  .shadow-elegant {
+    box-shadow: var(--shadow-elegant);
+  }
+  
+  /* 柔焦效果 */
+  .blur-soft {
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* 全局样式 */
+page {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+/* 平滑过渡 */
+* {
+  transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+

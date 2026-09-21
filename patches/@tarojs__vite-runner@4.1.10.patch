@@ -1,0 +1,17 @@
+diff --git a/dist/common/vite-plugin-assets.js b/dist/common/vite-plugin-assets.js
+--- a/dist/common/vite-plugin-assets.js
++++ b/dist/common/vite-plugin-assets.js
+@@ -75,7 +75,12 @@ function default_1(viteCompilerContext) {
+                     url = `data:${mimeType};base64,${source.toString('base64')}`;
+                 }
+                 else {
+-                    let fileName = id.replace(sourceDir + '/', '');
++                    // Windows 兼容：sourceDir 为反斜杠、Rollup id 为正斜杠，先归一化再去除前缀；
++                    // 若仍为绝对路径（资源不在 sourceDir 内），退回使用 basename，避免 Rollup 校验失败
++                    let fileName = id.replace(sourceDir.replace(/\\/g, '/') + '/', '');
++                    if (/^([a-zA-Z]:)?[\\/]/.test(fileName)) {
++                        fileName = fileName.split('/').pop();
++                    }
+                     (0, shared_1.isFunction)(options.name) && (fileName = options.name(id));
+                     const referenceId = this.emitFile({
+                         type: 'asset',

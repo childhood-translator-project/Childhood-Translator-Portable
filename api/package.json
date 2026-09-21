@@ -1,0 +1,23 @@
+{
+  "name": "childhood-translator-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/adapters/hosts/azureFunctions/*.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "pnpm build && node --test dist/core/pipeline/analyze.test.js dist/core/pipeline/input.test.js dist/core/pipeline/risk.test.js dist/core/pipeline/severity.test.js dist/core/pipeline/outputGuard.test.js dist/core/pipeline/prompt.test.js dist/core/pipeline/semanticRisk.test.js dist/core/pipeline/outputReviewer.test.js dist/adapters/model/azureOpenAiModelClient.test.js",
+    "start": "func start",
+    "start:dual": "func start --port 7072",
+    "start:multistage": "pnpm start:dual"
+  },
+  "dependencies": {
+    "@azure/functions": "4.16.2",
+    "@azure/identity": "4.13.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.3.0",
+    "typescript": "5.9.3"
+  }
+}

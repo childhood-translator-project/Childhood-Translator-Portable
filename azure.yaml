@@ -1,0 +1,31 @@
+name: childhood-translator
+
+infra:
+  provider: bicep
+  path: infra
+
+services:
+  web:
+    project: .
+    host: staticwebapp
+    language: ts
+    dist: dist
+    resourceName: ${AZURE_STATIC_WEB_APP_NAME}
+    hooks:
+      predeploy:
+        shell: pwsh
+        run: |
+          $env:TARO_APP_ANALYSIS_API_URL = "/"
+          $env:TARO_APP_FEEDBACK_URL_ZH = "https://forms.cloud.microsoft/r/mpfu3GbNYF"
+          $env:TARO_APP_FEEDBACK_URL_EN = "https://forms.cloud.microsoft/r/v7MpB3Z1Je"
+          pnpm build:h5:azure
+
+  api:
+    project: ./api
+    host: function
+    language: ts
+    resourceName: ${AZURE_FUNCTION_APP_NAME}
+    hooks:
+      predeploy:
+        shell: pwsh
+        run: pnpm build

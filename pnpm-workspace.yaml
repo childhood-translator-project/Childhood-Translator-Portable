@@ -1,0 +1,10 @@
+lockfileIncludeTarballUrl: false
+
+onlyBuiltDependencies:
+  - '@ast-grep/cli'
+  - weapp-tailwindcss
+  - '@tarojs/binding'
+  - '@tarojs/cli'
+
+patchedDependencies:
+  '@tarojs/vite-runner@4.1.10': patches/@tarojs__vite-runner@4.1.10.patch

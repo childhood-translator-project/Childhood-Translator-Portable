@@ -1,0 +1,53 @@
+dist/
+deploy_versions/
+.temp/
+.rn_temp/
+node_modules/
+.swc
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS
+.DS_Store
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+*.code-workspace
+
+# local env files
+.env
+.env.development
+.env.production
+.env.test
+.env*.local
+!.env.example
+api/local.settings.json
+*.rest
+*.http
+
+# 本项目使用 pnpm（见 pnpm-lock.yaml），避免误提交其他包管理器的锁文件
+package-lock.json
+yarn.lock
+
+# 上传沙盒服务的zip
+project.zip
+taro-weapp-template.tar
+
+.vscode/
+output/
+.sync
+history/*.json
+.vite_cache
