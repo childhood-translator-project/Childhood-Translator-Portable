@@ -1,16 +1,23 @@
 import {app, type HttpRequest, type HttpResponseInit, type InvocationContext} from '@azure/functions'
 import {jsonResponse, corsHeaders} from './cors.js'
 import {
-  azureOpenAiModelClient,
   ModelBudgetExceededError,
   ModelConfigurationError,
   ModelRequestError
-} from '../../model/azureOpenAiModelClient.js'
+} from '../../model/modelErrors.js'
+import {createModelClient} from '../../model/createModelClient.js'
 import {InputValidationError, normalizeAnalyzeRequest} from '../../../core/pipeline/input.js'
 import {
   MultiStageReleaseError,
   runMultiStageAnalysisPipeline
 } from '../../../core/pipeline/multiStage.js'
+
+let modelClient: ReturnType<typeof createModelClient> | null = null
+
+function getModelClient(): ReturnType<typeof createModelClient> {
+  modelClient ??= createModelClient()
+  return modelClient
+}
 
 export async function analyzeEventV2(
   request: HttpRequest,
@@ -32,7 +39,7 @@ export async function analyzeEventV2(
 
   try {
     const normalizedRequest = normalizeAnalyzeRequest(body)
-    const result = await runMultiStageAnalysisPipeline(normalizedRequest, azureOpenAiModelClient)
+    const result = await runMultiStageAnalysisPipeline(normalizedRequest, getModelClient())
 
     context.log('Multi-stage analysis completed.', {
       requestType: normalizedRequest.requestType,

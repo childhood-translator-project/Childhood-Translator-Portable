@@ -6,8 +6,18 @@ param environmentName string
 @description('Azure region for the pilot resources.')
 param location string = 'eastus2'
 
-@description('Existing Azure OpenAI resource name supplied by the deploying organization.')
-param openAiResourceName string
+@description('OpenAI-compatible model provider selected by the API runtime.')
+param modelProvider string = 'alibaba-qwen'
+
+@description('OpenAI-compatible base URL. Use a Model Studio URL from the same region as the API key.')
+param modelBaseUrl string
+
+@description('Model identifier used for analysis.')
+param modelName string = 'qwen3.7-plus'
+
+@secure()
+@description('Server-side model API key. Never expose this value to the web or mini-program client.')
+param modelApiKey string
 
 var suffix = take(uniqueString(subscription().id, resourceGroup().id), 8)
 var staticWebAppName = 'swa-childhood-translator-${suffix}'
@@ -16,10 +26,6 @@ var functionPlanName = 'plan-childhood-translator-${suffix}'
 var storageAccountName = 'stchildtrans${suffix}'
 var applicationInsightsName = 'appi-childhood-translator-${suffix}'
 var deploymentContainerName = 'app-package-${suffix}'
-var openAiUserRoleDefinitionId = subscriptionResourceId(
-  'Microsoft.Authorization/roleDefinitions',
-  '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
-)
 var storageBlobDataOwnerRoleDefinitionId = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
   'b7e6dc6d-f1e8-4753-8033-0f276bb0955b'
@@ -37,10 +43,6 @@ var commonTags = {
   project: 'Childhood-Translator'
   purpose: 'Hackathon2026'
   'azd-env-name': environmentName
-}
-
-resource openAi 'Microsoft.CognitiveServices/accounts@2024-10-01' existing = {
-  name: openAiResourceName
 }
 
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
@@ -148,11 +150,13 @@ resource functionAppSettings 'Microsoft.Web/sites/config@2024-04-01' = {
     AzureWebJobsStorage__queueServiceUri: storage.properties.primaryEndpoints.queue
     AzureWebJobsStorage__tableServiceUri: storage.properties.primaryEndpoints.table
     APPLICATIONINSIGHTS_CONNECTION_STRING: applicationInsights.properties.ConnectionString
-    AZURE_OPENAI_ENDPOINT: openAi.properties.endpoint
-    AZURE_OPENAI_DEPLOYMENT: 'childhood-translator-mini'
-    AZURE_OPENAI_TIMEOUT_MS: '40000'
-    AZURE_OPENAI_MAX_REQUESTS_PER_PROCESS: '40'
-    AZURE_OPENAI_MAX_TOTAL_TOKENS_PER_PROCESS: '250000'
+    MODEL_PROVIDER: modelProvider
+    MODEL_BASE_URL: modelBaseUrl
+    MODEL_NAME: modelName
+    MODEL_API_KEY: modelApiKey
+    MODEL_TIMEOUT_MS: '40000'
+    MODEL_MAX_REQUESTS_PER_PROCESS: '40'
+    MODEL_MAX_TOTAL_TOKENS_PER_PROCESS: '250000'
   }
 }
 
@@ -183,16 +187,6 @@ resource storageTableRoleAssignment 'Microsoft.Authorization/roleAssignments@202
     principalId: functionApp.identity.principalId
     principalType: 'ServicePrincipal'
     roleDefinitionId: storageTableDataContributorRoleDefinitionId
-  }
-}
-
-resource openAiRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(openAi.id, functionApp.id, openAiUserRoleDefinitionId)
-  scope: openAi
-  properties: {
-    principalId: functionApp.identity.principalId
-    principalType: 'ServicePrincipal'
-    roleDefinitionId: openAiUserRoleDefinitionId
   }
 }
 

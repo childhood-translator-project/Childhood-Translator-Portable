@@ -1,6 +1,6 @@
 [GithubCopilot]
 
-# Childhood-Translator Azure Functions API
+# Childhood-Translator Portable API
 
 This folder contains two maintained analysis pipelines that share the same
 platform-neutral Core, input contract, grounding assets, schemas, and final
@@ -17,6 +17,10 @@ src/
     pipeline/
   adapters/
     model/
+      modelErrors.ts
+      openAiCompatibleModelClient.ts
+      alibabaQwenModelClient.ts
+      createModelClient.ts
       azureOpenAiModelClient.ts
     hosts/
       azureFunctions/
@@ -24,8 +28,10 @@ src/
 
 `core` does not import Azure, Supabase, Taro, Node environment variables, or
 Deno APIs. It receives a `StructuredModelClient` through dependency injection.
-The Azure OpenAI implementation and Azure Functions HTTP handlers are adapters
-that can be replaced without changing the analysis rules or pipeline.
+The model transport and Azure Functions HTTP handlers are adapters that can be
+replaced without changing the analysis rules or pipeline. The active provider
+is selected explicitly through `MODEL_PROVIDER`; the Qwen path uses Alibaba
+Cloud Model Studio's OpenAI-compatible Chat Completions endpoint.
 
 | Route | Pipeline | Model-call behavior |
 | --- | --- | --- |
@@ -51,15 +57,25 @@ with resources owned by the person or organization running the deployment:
 
 | Setting | Required | Purpose |
 | --- | --- | --- |
-| `AZURE_OPENAI_ENDPOINT` | Yes | Azure OpenAI resource endpoint |
-| `AZURE_OPENAI_DEPLOYMENT` | Yes | Model deployment name; no model is hardcoded |
-| `AZURE_OPENAI_API_KEY` | Local only | Optional local fallback when managed identity is unavailable |
-| `AZURE_OPENAI_TIMEOUT_MS` | No | Request timeout, bounded from 5 to 60 seconds |
-| `AZURE_OPENAI_MAX_REQUESTS_PER_PROCESS` | Local development | Stops new model calls after a process-local request limit |
-| `AZURE_OPENAI_MAX_TOTAL_TOKENS_PER_PROCESS` | Local development | Stops new model calls after the process reaches a reported token limit |
+| `MODEL_PROVIDER` | Yes | `alibaba-qwen` for the Qwen migration branch |
+| `MODEL_BASE_URL` | Yes | Regional Model Studio OpenAI-compatible base URL, without `/chat/completions` |
+| `MODEL_NAME` | Yes | Qwen model identifier, initially `qwen3.7-plus` |
+| `MODEL_API_KEY` | Yes | Server-side Model Studio API key; never expose it to the client |
+| `MODEL_TIMEOUT_MS` | No | Request timeout, bounded from 5 to 60 seconds |
+| `MODEL_MAX_REQUESTS_PER_PROCESS` | Local development | Stops new model calls after a process-local request limit |
+| `MODEL_MAX_TOTAL_TOKENS_PER_PROCESS` | Local development | Stops new model calls after the process reaches a reported token limit |
 | `ALLOWED_ORIGINS` | Yes | Comma-separated browser origins; use `*` only for local demos |
 
-In Azure, enable a system-assigned managed identity on the Function App and grant it the minimum Azure OpenAI inference role required for the target resource. Do not configure `AZURE_OPENAI_API_KEY` in the deployed Function App.
+Create the API key in the same Model Studio region as `MODEL_BASE_URL`. For
+China (Beijing), the recommended production URL is
+`https://<workspace-id>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`.
+Keep the key in `api/local.settings.json` for local development or in the
+hosting platform's server-side secret store. Never add it to frontend
+environment variables or source control.
+
+The Azure OpenAI adapter remains available for compatibility. Selecting
+`MODEL_PROVIDER=azure-openai` uses the existing `AZURE_OPENAI_*` settings, but
+the included Bicep profile is intentionally configured for the Qwen migration.
 
 ## Commands
 
@@ -91,7 +107,8 @@ The request remains backward compatible with the current frontend because only `
 
 The development limits are process-local safeguards, not subscription billing controls. They reset when the
 Function host restarts and do not replace Azure Cost Management budgets, deployment quotas, or production
-rate limiting. The API logs token counts returned by Azure OpenAI without logging family descriptions.
+rate limiting. The API logs provider, model, and token counts without logging
+family descriptions.
 
 ## Privacy and logging
 

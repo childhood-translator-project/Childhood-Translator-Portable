@@ -85,7 +85,7 @@ export interface MultiStageReviewTrace {
   totalDurationMs: number
 }
 
-interface AzureAnalysisResponse {
+interface PortableAnalysisResponse {
   safety: SafetyAssessment
   scenarioTags: string[]
   severity: Severity
@@ -157,7 +157,7 @@ function analysisApiTarget(): {url: string; pipelineMode: PipelineMode} | null {
 }
 
 function toSummary(
-  data: AzureAnalysisResponse,
+  data: PortableAnalysisResponse,
   locale: Locale,
   pipelineMode: PipelineMode
 ): AnalysisSummary {
@@ -193,16 +193,16 @@ function toSummary(
   }
 }
 
-async function analyzeWithAzure(
+async function analyzeWithPortableApi(
   url: string,
   request: AnalyzeRequest,
   pipelineMode: PipelineMode
 ): Promise<AnalysisSummary> {
   const locale = request.locale ?? 'zh-CN'
   const errorCopy = getAnalysisErrorCopy(locale)
-  let response: Taro.request.SuccessCallbackResult<AzureAnalysisResponse | {error?: string}>
+  let response: Taro.request.SuccessCallbackResult<PortableAnalysisResponse | {error?: string}>
   try {
-    response = await Taro.request<AzureAnalysisResponse | {error?: string}>({
+    response = await Taro.request<PortableAnalysisResponse | {error?: string}>({
       url,
       method: 'POST',
       header: {'Content-Type': 'application/json'},
@@ -233,7 +233,7 @@ async function analyzeWithAzure(
     throw new AnalysisApiError(errorCopy.requestFailed(response.statusCode), response.statusCode, false)
   }
 
-  return toSummary(response.data as AzureAnalysisResponse, locale, pipelineMode)
+  return toSummary(response.data as PortableAnalysisResponse, locale, pipelineMode)
 }
 
 async function analyzeWithSupabase(request: AnalyzeRequest): Promise<AnalysisSummary> {
@@ -276,7 +276,7 @@ async function analyzeWithSupabase(request: AnalyzeRequest): Promise<AnalysisSum
 export function analyzeEvent(request: AnalyzeRequest): Promise<AnalysisSummary> {
   const target = analysisApiTarget()
   if (target) {
-    return analyzeWithAzure(target.url, request, target.pipelineMode)
+    return analyzeWithPortableApi(target.url, request, target.pipelineMode)
   }
 
   if ((request.requestType ?? 'initial') !== 'initial') {

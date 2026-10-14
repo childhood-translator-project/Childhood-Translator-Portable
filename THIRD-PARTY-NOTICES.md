@@ -41,3 +41,12 @@ pnpm --dir api licenses list --json
 ```
 
 Do not remove upstream copyright, license, attribution, or NOTICE files.
+
+## Online services
+
+Alibaba Cloud Model Studio, Microsoft Azure, Supabase, and WeChat Mini Program
+services are external online services, not bundled open-source dependencies.
+Their accounts, workspaces, subscriptions, deployed resources, credentials,
+quotas, billing arrangements, and service terms are not transferred with this
+source repository. A receiving organization must create and manage its own
+service resources.

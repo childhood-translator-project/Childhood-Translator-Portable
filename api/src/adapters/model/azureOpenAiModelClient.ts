@@ -3,6 +3,17 @@ import type {
   StructuredModelClient,
   StructuredModelRequest
 } from '../../core/modelClient.js'
+import {
+  ModelBudgetExceededError,
+  ModelConfigurationError,
+  ModelRequestError
+} from './modelErrors.js'
+
+export {
+  ModelBudgetExceededError,
+  ModelConfigurationError,
+  ModelRequestError
+} from './modelErrors.js'
 
 const credential = new DefaultAzureCredential()
 // Microsoft Foundry OpenAI v1 endpoints use the Azure AI data-plane audience.
@@ -26,10 +37,6 @@ interface AzureOpenAiResponse {
     total_tokens?: number
   }
 }
-
-export class ModelConfigurationError extends Error {}
-export class ModelRequestError extends Error {}
-export class ModelBudgetExceededError extends ModelRequestError {}
 
 let modelRequestCount = 0
 let modelTokenCount = 0

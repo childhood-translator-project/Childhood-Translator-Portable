@@ -28,11 +28,17 @@ history, local environment file, deployed cloud resource, subscription
 identifier, tenant identifier, access token, API key, or personal account
 configuration.
 
+This copy is the Qwen migration workspace. The server-side runtime can select
+Alibaba Cloud Model Studio through `MODEL_PROVIDER=alibaba-qwen` while retaining
+the Azure OpenAI adapter for compatibility. No model API key is included. See
+[`docs/QWEN_MODEL_PROVIDER.md`](docs/QWEN_MODEL_PROVIDER.md) for the provider
+configuration, account boundary, validation status, and deployment checklist.
+
 The original Taro, React, Zustand, and Supabase-compatible application structure
 is retained. The guarded analysis implementation is separated into:
 
 - a platform-neutral TypeScript Core under `api/src/core`;
-- an Azure OpenAI model adapter under `api/src/adapters/model`;
+- provider-neutral OpenAI-compatible model adapters under `api/src/adapters/model`;
 - Azure Functions host adapters under `api/src/adapters/hosts`;
 - the original Supabase Edge Functions under `supabase/functions`.
 
@@ -162,7 +168,7 @@ an explicit processing pipeline instead of relying on a single prompt.
 - Assemble relevant psychological Framework Cards for the request.
 - Distinguish facts, hypotheses, alternatives, caregiver concerns, and child
   needs.
-- Use Azure OpenAI strict structured outputs.
+- Use the configured model provider's strict structured outputs.
 - Require concise, age-aware, non-diagnostic, and directly usable language.
 - Treat emotions, motives, and developmental explanations as hypotheses rather
   than facts.
@@ -213,7 +219,7 @@ Azure Functions
    |       +--> 11 Framework Cards
    |
    +--> 4. Structured Generation
-   |       +--> Azure OpenAI strict JSON Schema
+   |       +--> Qwen through a strict OpenAI-compatible JSON Schema request
    |
    +--> 5. Output Guard
            +--> single-call: deterministic checks + bounded rewrite
@@ -227,10 +233,10 @@ Localized result
    +--> follow-up context or wording rewrite
 ```
 
-The deployed Function uses a system-assigned managed identity for Azure OpenAI.
-No model API key or Function key is placed in the browser bundle. Application
-logs record operational metadata such as locale, request type, safety level, and
-pipeline version, not the family description.
+The deployed Function reads the selected model provider and secret from
+server-side application settings. No model API key or Function key is placed in
+the browser bundle. Application logs record operational metadata such as locale,
+request type, safety level, and pipeline version, not the family description.
 
 The original Supabase analysis path remains available as a baseline and
 compatibility fallback when `TARO_APP_ANALYSIS_API_URL` is not configured.
@@ -246,7 +252,7 @@ compatibility fallback when `TARO_APP_ANALYSIS_API_URL` is not configured.
 | Build | Vite |
 | State | Zustand |
 | Hackathon API | Azure Functions, Node.js 22, TypeScript |
-| AI inference | Azure OpenAI through managed identity |
+| AI inference | Alibaba Cloud Model Studio Qwen through a server-side OpenAI-compatible adapter |
 | Pilot hosting | Azure Static Web Apps Standard |
 | Infrastructure | Azure Developer CLI and Bicep |
 | Observability | Application Insights with sanitized logs |
@@ -286,8 +292,8 @@ validation tasks for the receiving organization.
 - Node.js 22 for the Azure Functions runtime
 - pnpm 10 or later
 - Azure Functions Core Tools
-- Azure CLI authenticated to an account with access to the configured Azure
-  OpenAI resource
+- An Alibaba Cloud Model Studio account, activated Qwen service, Workspace ID,
+  and API key from the same region
 
 ### 1. Install dependencies
 
@@ -306,14 +312,17 @@ Copy `api/local.settings.example.json` to `api/local.settings.json`, then set:
 
 ```json
 {
-  "AZURE_OPENAI_ENDPOINT": "https://<resource>.openai.azure.com",
-  "AZURE_OPENAI_DEPLOYMENT": "<deployment-name>",
+  "MODEL_PROVIDER": "alibaba-qwen",
+  "MODEL_BASE_URL": "https://<workspace-id>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+  "MODEL_NAME": "qwen3.7-plus",
+  "MODEL_API_KEY": "<set-only-in-api/local.settings.json>",
   "ALLOWED_ORIGINS": "http://localhost:10086"
 }
 ```
 
-For local development, use either Azure CLI credentials or the optional
-`AZURE_OPENAI_API_KEY` fallback. Do not commit `local.settings.json`.
+Use a Workspace ID and API key created in the same Alibaba Cloud region. Do not
+commit `local.settings.json`, and never expose `MODEL_API_KEY` through a
+`TARO_APP_*` browser environment variable.
 
 ### 3. Start the Azure Function
 
@@ -384,7 +393,8 @@ Azure infrastructure is defined in `infra/main.bicep` and orchestrated through
 - Azure Functions Flex Consumption;
 - Storage used by the Function deployment;
 - Application Insights;
-- managed identity role assignments for Storage and Azure OpenAI; and
+- a managed identity role assignment for Function deployment Storage;
+- secure server-side model provider settings; and
 - role-protected application and API routes.
 
 ---

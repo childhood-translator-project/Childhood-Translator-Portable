@@ -1,13 +1,20 @@
 import {app, type HttpRequest, type HttpResponseInit, type InvocationContext} from '@azure/functions'
 import {jsonResponse, corsHeaders} from './cors.js'
 import {
-  azureOpenAiModelClient,
   ModelBudgetExceededError,
   ModelConfigurationError,
   ModelRequestError
-} from '../../model/azureOpenAiModelClient.js'
+} from '../../model/modelErrors.js'
+import {createModelClient} from '../../model/createModelClient.js'
 import {runAnalysisPipeline} from '../../../core/pipeline/analyze.js'
 import {InputValidationError, normalizeAnalyzeRequest} from '../../../core/pipeline/input.js'
+
+let modelClient: ReturnType<typeof createModelClient> | null = null
+
+function getModelClient(): ReturnType<typeof createModelClient> {
+  modelClient ??= createModelClient()
+  return modelClient
+}
 
 export async function analyzeEvent(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
   if (request.method === 'OPTIONS') {
@@ -26,7 +33,7 @@ export async function analyzeEvent(request: HttpRequest, context: InvocationCont
 
   try {
     const normalizedRequest = normalizeAnalyzeRequest(body)
-    const result = await runAnalysisPipeline(normalizedRequest, azureOpenAiModelClient)
+    const result = await runAnalysisPipeline(normalizedRequest, getModelClient())
 
     context.log('Analysis completed.', {
       requestType: normalizedRequest.requestType,

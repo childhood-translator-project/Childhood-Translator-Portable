@@ -30,7 +30,7 @@ Frontend Analysis Client
         StructuredModelClient
                   |
                   +-- Azure OpenAI adapter
-                  +-- Future model adapter
+                  +-- Alibaba Cloud Model Studio Qwen adapter
 ```
 
 The API source is organized as:
@@ -45,6 +45,9 @@ api/src/
   adapters/
     model/
       azureOpenAiModelClient.ts
+      alibabaQwenModelClient.ts
+      openAiCompatibleModelClient.ts
+      createModelClient.ts
     hosts/
       azureFunctions/
 ```
@@ -66,10 +69,13 @@ supabase/functions/
 3. Single-Call and Multi-Stage routes share the same Core.
 4. Multi-turn and rewrite controls are enabled only when the portable API is
    configured.
-5. Analysis execution and history persistence are independent. Azure analysis
+5. Analysis execution and history persistence are independent. Portable API
    results can still be stored in Supabase when Supabase is configured.
 6. The V1 fields `severityLevel`, `emotionTags`, `needHint`, and `suggestions`
    remain present for original UI compatibility.
+7. `MODEL_PROVIDER` is allowlisted by the server-side factory. The current
+   values are `alibaba-qwen` and `azure-openai`; an unknown provider fails
+   closed during configuration.
 
 ## Adding another model provider
 
@@ -79,10 +85,10 @@ Implement `StructuredModelClient` from:
 api/src/core/modelClient.ts
 ```
 
-The adapter is responsible for:
+The adapter and shared transport are responsible for:
 
 - authentication;
-- endpoint and deployment configuration;
+- endpoint and model configuration;
 - structured-output request formatting;
 - timeout handling;
 - provider error normalization;
@@ -106,8 +112,14 @@ the receiving organization. Never commit:
 - personal email addresses or account identifiers;
 - real family descriptions or production data.
 
-If using the included Bicep example, set `AZURE_OPENAI_RESOURCE_NAME` to an
-Azure OpenAI resource owned by the deploying organization.
+The included Bicep example deploys the Azure Functions host and receives the
+model provider, base URL, model name, and API key as deployment parameters. The
+API key is an `@secure()` parameter and becomes a server-side Function App
+setting. It must never be exposed through a `TARO_APP_*` client variable.
+
+For Alibaba Cloud Model Studio, the receiving organization must create its own
+account, activate Model Studio, and create the Workspace ID and API key in the
+same region. See `docs/QWEN_MODEL_PROVIDER.md`.
 
 ## Recommended GitHub handoff
 
@@ -117,8 +129,8 @@ Azure OpenAI resource owned by the deploying organization.
 3. Review `LICENSE` and confirm the project-code license with the NGO.
 4. Commit `THIRD-PARTY-NOTICES.md` with the source.
 5. Enable secret scanning and push protection.
-6. Create new Supabase, Azure, and mini-program resources under the receiving
-   organization's accounts.
+6. Create new model-provider, Supabase, Azure host, and mini-program resources
+   under the receiving organization's accounts.
 7. Grant collaborators only the access required for their role.
 
 ## Validation before every release
