@@ -1,5 +1,3 @@
-[GithubCopilot]
-
 # Childhood-Translator Portable API
 
 This folder contains two maintained analysis pipelines that share the same

@@ -1,5 +1,3 @@
-[GithubCopilot]
-
 <div align="center">
 
 <img src="docs/images/app-icon.png" width="120" alt="Childhood Translator app icon" />
